@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#140C2E"/>
+      <stop offset="50%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg4)"/>
+  <path d="M0 320 Q200 240 400 320 T800 320" fill="none" stroke="#F6D365" stroke-width="2.5" stroke-opacity="0.6"/>
+  <path d="M0 345 Q200 275 400 345 T800 345" fill="none" stroke="#F97316" stroke-width="2" stroke-opacity="0.45"/>
+  <path d="M0 370 Q200 310 400 370 T800 370" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-opacity="0.45"/>
+  <text x="400" y="165" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="5" fill="#F6D365">LIVE MUSIC &amp; AMPHITHEATRE</text>
+  <text x="400" y="218" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="42" fill="#FFFFFF">SYMPHONY UNDER STARS</text>
+  <text x="400" y="256" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="16" letter-spacing="3" fill="#CBD5E1">31 DECEMBER 2026 • PUNE</text>
+  <text x="400" y="450" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="2" fill="#94A3B8">FUNWINDO.COM • LUXURY IS FINDING YOU.</text>
+</svg>

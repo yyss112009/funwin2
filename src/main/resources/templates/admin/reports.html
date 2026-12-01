@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-header" style="margin-bottom: 20px;">
+            <div>
+                <div class="section-kicker">Finance Reconciliation</div>
+                <h1 style="margin: 0;">Event-wise Commission &amp; Settlement Report</h1>
+            </div>
+            <a th:href="@{/admin/reports/export.csv}" class="btn btn-gold btn-sm">&#11015; Export CSV Report</a>
+        </div>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Organizer</th>
+                        <th>Commission %</th>
+                        <th>Eligible Bookings</th>
+                        <th>GMV (&#8377;)</th>
+                        <th>Commission (&#8377;)</th>
+                        <th>Est. Gateway Charges</th>
+                        <th>Refunds (&#8377;)</th>
+                        <th>Net Organizer Payable</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${r.event.title}">Event</td>
+                        <td th:text="${r.event.organizer.brandName}">Organizer</td>
+                        <td th:text="${r.event.organizer.commissionRatePercent} + '%'">12%</td>
+                        <td th:text="${r.eligibleBookings}">0</td>
+                        <td>&#8377;<span th:text="${r.gmv}">0</span></td>
+                        <td style="color: #4ade80;">&#8377;<span th:text="${r.commission}">0</span></td>
+                        <td>&#8377;<span th:text="${r.estimatedGatewayCharge}">0</span></td>
+                        <td style="color: #f87171;">&#8377;<span th:text="${r.refundedAmount}">0</span></td>
+                        <td><strong style="color: #f6d365;">&#8377;<span th:text="${r.organizerPayable}">0</span></strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

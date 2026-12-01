@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${metaDescription}, ${canonicalUrl}, ${ogImage})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <div style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <a th:href="@{/new-year-pune}" style="color: #f6d365; font-weight: 700; font-size: 0.9rem;">&larr; Back to Pune New Year Events</a>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a th:href="'https://wa.me/?text=' + ${#uris.escapeQueryParam(waShareMessage)}"
+                   target="_blank" rel="noopener"
+                   th:onclick="'fwTrack(\'whatsapp_click\', ' + ${event.id} + ', null, \'event_details\', null)'"
+                   class="btn btn-whatsapp btn-sm">Share on WhatsApp</a>
+                <button type="button" class="btn btn-outline btn-sm"
+                        th:data-title="${event.title}"
+                        th:data-url="${canonicalUrl}"
+                        th:data-id="${event.id}"
+                        onclick="fwShareEvent(this.dataset.title, this.dataset.url, Number(this.dataset.id))">
+                    Copy Event Link
+                </button>
+            </div>
+        </div>
+
+        <div class="details-layout">
+            <!-- Left Column: Poster, Description, Highlights, Venue, Rules, Policies -->
+            <div style="display: flex; flex-direction: column; gap: 22px;">
+                <div class="glass-card reveal" style="padding: 0; overflow: hidden;">
+                    <div class="event-poster-wrap" style="aspect-ratio: 16 / 9;">
+                        <img th:src="${event.posterUrl}" th:alt="${event.title}">
+                        <div class="poster-badges">
+                            <span class="badge badge-cat" th:text="${event.subcategory != null ? event.subcategory.name : event.category.name}">Category</span>
+                            <span th:if="${event.status.name() == 'BOOKING_OPEN'}" class="badge badge-open">Booking Open</span>
+                            <span th:if="${event.status.name() == 'SOLD_OUT'}" class="badge badge-sold">Sold Out</span>
+                            <span th:if="${event.status.name() == 'COMING_SOON'}" class="badge badge-soon">Coming Soon</span>
+                            <span th:if="${event.status.name() == 'BOOKING_CLOSED'}" class="badge badge-closed">Booking Closed</span>
+                        </div>
+                    </div>
+                    <div style="padding: 26px;">
+                        <h1 style="margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.2rem);" th:text="${event.title}">Event Name</h1>
+                        <div style="display: flex; flex-wrap: wrap; gap: 18px; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 16px;">
+                            <span>&#128197; <strong th:text="${#temporals.format(event.eventDate, 'EEEE, dd MMMM yyyy')}">31 Dec 2026</strong></span>
+                            <span>&#9200; <span th:text="${event.startTime}">20:00</span> - <span th:text="${event.endTime}">01:30</span></span>
+                            <span>&#128205; <strong th:text="${event.venueName}">Venue</strong>, <span th:text="${event.location.locality}">Baner</span></span>
+                        </div>
+                        <p style="margin: 0; color: #cbd5e1;" th:text="${event.fullDescription}">Full description</p>
+                    </div>
+                </div>
+
+                <!-- Highlights -->
+                <div class="glass-card reveal" th:if="${!event.highlightsList.isEmpty()}">
+                    <h3 style="margin: 0 0 14px; color: #f6d365;">Event Highlights &amp; Inclusions</h3>
+                    <ul style="margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #e2e8f0;">
+                        <li th:each="h : ${event.highlightsList}" th:text="${h}">Highlight</li>
+                    </ul>
+                </div>
+
+                <!-- Venue Information -->
+                <div class="glass-card reveal">
+                    <h3 style="margin: 0 0 14px; color: #f6d365;">Venue &amp; Access Information</h3>
+                    <p style="margin: 0 0 8px;"><strong th:text="${event.venueName}">Venue</strong></p>
+                    <p style="margin: 0 0 12px; color: #cbd5e1;" th:text="${event.fullAddress}">Full Address</p>
+                    <p th:if="${event.parkingAndAccessInfo != null}" style="margin: 0 0 8px; color: #94a3b8; font-size: 0.92rem;">
+                        <strong>Parking &amp; Access:</strong> <span th:text="${event.parkingAndAccessInfo}">Parking</span>
+                    </p>
+                    <p th:if="${event.entryGateInstructions != null}" style="margin: 0 0 14px; color: #94a3b8; font-size: 0.92rem;">
+                        <strong>Entry Gate Instructions:</strong> <span th:text="${event.entryGateInstructions}">Entry</span>
+                    </p>
+                    <a th:if="${event.mapUrl != null}" th:href="${event.mapUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                        Open Venue in Google Maps &rarr;
+                    </a>
+                </div>
+
+                <!-- Rules & Policies -->
+                <div class="glass-card reveal">
+                    <h3 style="margin: 0 0 14px; color: #f6d365;">Venue Rules &amp; Safety</h3>
+                    <ul style="margin: 0 0 18px; padding-left: 20px; display: grid; gap: 8px; color: #cbd5e1;">
+                        <li th:each="r : ${event.rulesList}" th:text="${r}">Rule</li>
+                    </ul>
+                    <h4 style="margin: 0 0 8px; color: #ffffff;">Cancellation, Refund &amp; Organizer Policy</h4>
+                    <p style="margin: 0 0 10px; color: #94a3b8; font-size: 0.9rem;" th:text="${event.cancellationPolicyText}">Cancellation policy</p>
+                    <p style="margin: 0; color: #94a3b8; font-size: 0.85rem;">
+                        Authorized Organizer: <strong style="color: #fff;" th:text="${event.organizer.brandName}">Organizer</strong> &bull;
+                        Support: <span th:text="${event.organizer.contactPhone}">Phone</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Column: Ticket Selector Form -->
+            <div class="glass-card reveal" id="ticketSelectorCard" style="position: sticky; top: 96px; border-color: rgba(246, 211, 101, 0.35);">
+                <div class="section-kicker">Select Passes</div>
+                <h2 style="margin: 0 0 6px; font-size: 1.45rem;">Ticket Categories</h2>
+                <p style="margin: 0 0 18px; color: #94a3b8; font-size: 0.86rem;">
+                    Illustrative organizer-configured pricing. Exact totals &amp; taxes are calculated securely at checkout.
+                </p>
+
+                <div th:if="${event.status.name() != 'BOOKING_OPEN'}" class="alert alert-info">
+                    Bookings are currently <strong th:text="${event.status.displayLabel}">Status</strong> for this event.
+                </div>
+
+                <form th:action="@{/checkout}" method="get" id="ticketSelectForm">
+                    <input type="hidden" name="eventSlug" th:value="${event.slug}">
+                    <div th:each="tt : ${tickets}" class="ticket-row">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong th:text="${tt.name}">Pass Name</strong>
+                                <span class="badge badge-cat" style="font-size: 0.7rem;" th:text="${tt.categoryGroup}">Single</span>
+                            </div>
+                            <div style="color: #f6d365; font-weight: 800; font-size: 1.15rem; margin: 4px 0;">
+                                &#8377;<span th:text="${#numbers.formatDecimal(tt.price, 0, 'COMMA', 0, 'POINT')}">750</span>
+                            </div>
+                            <div style="color: #94a3b8; font-size: 0.8rem;" th:text="${tt.inclusions}">Inclusions</div>
+                            <div style="color: #cbd5e1; font-size: 0.76rem; margin-top: 4px;">
+                                Available: <strong th:text="${tt.availableToBook}">100</strong> &bull;
+                                Max/order: <span th:text="${tt.maxPerOrder}">10</span>
+                            </div>
+                        </div>
+
+                        <div class="qty-stepper" th:if="${event.status.name() == 'BOOKING_OPEN' and tt.availableToBook > 0}">
+                            <button type="button"
+                                    th:data-target="'qty_' + ${tt.id}"
+                                    th:data-max="${tt.maxBookablePerOrder}"
+                                    onclick="stepTicketQty(this.dataset.target, -1, Number(this.dataset.max))">&minus;</button>
+                            <input type="number" th:id="'qty_' + ${tt.id}" th:name="'qty_' + ${tt.id}"
+                                   value="0" min="0"
+                                   th:max="${tt.maxBookablePerOrder}"
+                                   class="ticket-qty-input"
+                                   th:data-price="${tt.price}"
+                                   readonly>
+                            <button type="button"
+                                    th:data-target="'qty_' + ${tt.id}"
+                                    th:data-max="${tt.maxBookablePerOrder}"
+                                    onclick="stepTicketQty(this.dataset.target, 1, Number(this.dataset.max))">+</button>
+                        </div>
+                        <span th:if="${tt.availableToBook <= 0}" class="badge badge-sold">Sold Out</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px;">
+                        <span style="color: #cbd5e1;">Estimated Ticket Subtotal</span>
+                        <strong id="estimatedSubtotal" style="font-size: 1.3rem; color: #f6d365;">&#8377;0</strong>
+                    </div>
+
+                    <button type="submit"
+                            th:disabled="${event.status.name() != 'BOOKING_OPEN'}"
+                            th:data-event-id="${event.id}"
+                            onclick="fwTrack('ticket_select', Number(this.dataset.eventId), 'multi', 'event_details', null)"
+                            class="btn btn-primary btn-shimmer" style="width: 100%;">
+                        Book Now &rarr;
+                    </button>
+                </form>
+
+                <div style="margin-top: 14px; text-align: center;">
+                    <a th:href="'https://wa.me/' + ${brandProps.supportWhatsappNumber} + '?text=' + ${#uris.escapeQueryParam('Hi FunWindo, I have a question about ' + event.title)}"
+                       target="_blank" rel="noopener"
+                       th:data-event-id="${event.id}"
+                       onclick="fwTrack('whatsapp_click', Number(this.dataset.eventId), null, 'event_support', null)"
+                       style="color: #4ade80; font-size: 0.85rem; font-weight: 600;">
+                        Need help? Chat on WhatsApp Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sticky Mobile CTA -->
+<div class="sticky-mobile-cta" th:if="${event.status.name() == 'BOOKING_OPEN'}">
+    <div>
+        <div style="font-size: 0.72rem; color: #f6d365;">STARTING FROM</div>
+        <div style="font-size: 1rem; font-weight: 800;">&#8377;<span th:text="${#numbers.formatDecimal(event.startingPrice, 0, 'COMMA', 0, 'POINT')}">750</span></div>
+    </div>
+    <a href="#ticketSelectorCard" class="btn btn-primary btn-sm">Select Passes</a>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const inputs = document.querySelectorAll(".ticket-qty-input");
+  const subEl = document.getElementById("estimatedSubtotal");
+  function recalc() {
+    let total = 0;
+    inputs.forEach(inp => {
+      total += (parseInt(inp.value || "0", 10) * parseFloat(inp.dataset.price || "0"));
+    });
+    if (subEl) subEl.textContent = "₹" + total.toLocaleString("en-IN");
+  }
+  inputs.forEach(inp => inp.addEventListener("change", recalc));
+});
+</script>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

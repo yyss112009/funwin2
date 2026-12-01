@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-header" style="margin-bottom: 22px;">
+            <div>
+                <div class="section-kicker">FunWindo Operations Center</div>
+                <h1 style="margin: 0; font-size: 1.8rem;">Admin Dashboard</h1>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a th:href="@{/admin/events}" class="btn btn-primary btn-sm">+ Manage Events</a>
+                <a th:href="@{/admin/checkin}" class="btn btn-gold btn-sm">Open QR Scanner</a>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span style="color: #94a3b8; font-size: 0.8rem;">Gross Booking Value (Paid)</span>
+                <div class="kpi-val">&#8377;<span th:text="${gmv}">0</span></div>
+            </div>
+            <div class="kpi-card">
+                <span style="color: #94a3b8; font-size: 0.8rem;">FunWindo Commission</span>
+                <div class="kpi-val">&#8377;<span th:text="${totalCommission}">0</span></div>
+            </div>
+            <div class="kpi-card">
+                <span style="color: #94a3b8; font-size: 0.8rem;">Paid / Confirmed Orders</span>
+                <div class="kpi-val" style="color: #4ade80;" th:text="${paidCount}">0</div>
+            </div>
+            <div class="kpi-card">
+                <span style="color: #94a3b8; font-size: 0.8rem;">Pending Payment</span>
+                <div class="kpi-val" style="color: #facc15;" th:text="${pendingCount}">0</div>
+            </div>
+            <div class="kpi-card">
+                <span style="color: #94a3b8; font-size: 0.8rem;">Failed / Expired</span>
+                <div class="kpi-val" style="color: #f87171;" th:text="${failedCount}">0</div>
+            </div>
+            <div class="kpi-card">
+                <span style="color: #94a3b8; font-size: 0.8rem;">Refunded</span>
+                <div class="kpi-val" style="color: #cbd5e1;" th:text="${refundedCount}">0</div>
+            </div>
+        </div>
+
+        <div class="details-layout" style="grid-template-columns: 1.2fr 0.8fr;">
+            <div class="glass-card">
+                <h3 style="margin: 0 0 14px; color: #f6d365;">Recent Bookings</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Reference</th><th>Event</th><th>Customer</th><th>Total</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${recentBookings}">
+                            <td><a th:href="@{'/admin/bookings/' + ${b.id}}" style="color: #f6d365; font-weight: 700;" th:text="${b.bookingReference}">FW</a></td>
+                            <td th:text="${b.listing.title}">Event</td>
+                            <td th:text="${b.customer.fullName}">Name</td>
+                            <td>&#8377;<span th:text="${b.totalAmount}">0</span></td>
+                            <td><span class="badge badge-cat" th:text="${b.status}">STATUS</span></td>
+                        </tr>
+                        <tr th:if="${recentBookings.isEmpty()}">
+                            <td colspan="5" style="color: #94a3b8; text-align: center;">No bookings yet. Complete a test booking from the public site!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin: 0 0 14px; color: #f6d365;">Analytics Funnel Events</h3>
+                <div style="display: grid; gap: 8px;">
+                    <div th:each="entry : ${funnel}" style="display: flex; justify-content: space-between; font-size: 0.84rem; padding: 6px 10px; background: rgba(9,13,31,0.65); border-radius: 8px;">
+                        <code th:text="${entry.key}">page_view</code>
+                        <strong style="color: #f6d365;" th:text="${entry.value}">0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

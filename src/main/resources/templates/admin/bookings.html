@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Booking Operations</div>
+        <h1 style="margin: 0 0 18px;">Booking Management</h1>
+
+        <form th:action="@{/admin/bookings}" method="get" class="glass-card" style="display: flex; gap: 12px; margin-bottom: 20px;">
+            <input name="q" th:value="${query}" class="form-control" placeholder="Search by Booking Ref, customer mobile, email, or event name...">
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            <a th:href="@{/admin/bookings}" class="btn btn-outline btn-sm">Reset</a>
+        </form>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead><tr><th>Booking Ref</th><th>Event</th><th>Customer</th><th>Amount</th><th>Status</th><th>Notifications</th><th>Actions</th></tr></thead>
+                <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td><strong style="color: #f6d365;" th:text="${b.bookingReference}">FW</strong></td>
+                        <td th:text="${b.listing.title}">Event</td>
+                        <td><span th:text="${b.customer.fullName}">Name</span><br><small style="color: #94a3b8;" th:text="${b.customer.mobileNumber} + ' | ' + ${b.customer.email}"></small></td>
+                        <td>&#8377;<span th:text="${b.totalAmount}">0</span></td>
+                        <td><span class="badge badge-cat" th:text="${b.status}">STATUS</span></td>
+                        <td><small>Email: <strong th:text="${b.emailDeliveryStatus}">SENT</strong><br>WA: <strong th:text="${b.whatsappDeliveryStatus}">SENT</strong></small></td>
+                        <td><a th:href="@{'/admin/bookings/' + ${b.id}}" class="btn btn-outline btn-sm">View &amp; Tickets</a></td>
+                    </tr>
+                    <tr th:if="${bookings.isEmpty()}">
+                        <td colspan="7" style="text-align: center; color: #94a3b8;">No bookings found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

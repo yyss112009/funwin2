@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, 'Complete your Pune New Year 2027 pass booking securely on FunWindo.com', null, ${event.posterUrl})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <div class="section-kicker">Step 4 &bull; Fast 1–2 Minute Checkout</div>
+        <h1 style="margin: 0 0 24px; font-size: clamp(1.7rem, 3vw, 2.3rem);">Booking &amp; Payment Checkout</h1>
+
+        <div th:if="${errorMessage != null}" class="alert alert-error" th:text="${errorMessage}">Error</div>
+
+        <form th:action="@{/checkout/create-order}" method="post" class="details-layout" id="checkoutForm">
+            <input type="hidden" name="listingId" th:value="${event.id}">
+
+            <!-- Left Column: Read-only Event Summary + Ticket Selection + Customer Details -->
+            <div style="display: flex; flex-direction: column; gap: 22px;">
+                <div class="glass-card">
+                    <div class="section-kicker">Selected Event</div>
+                    <h2 style="margin: 0 0 8px; font-size: 1.35rem;" th:text="${event.title}">Event</h2>
+                    <div style="color: #cbd5e1; font-size: 0.92rem;">
+                        &#128197; <strong th:text="${#temporals.format(event.eventDate, 'dd MMMM yyyy')}">31 Dec 2026</strong> &bull;
+                        <span th:text="${event.startTime}">20:00</span> - <span th:text="${event.endTime}">01:30</span><br>
+                        &#128205; <span th:text="${event.venueName}">Venue</span>, <span th:text="${event.fullAddress}">Address</span>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="section-kicker">1. Confirm Ticket Selection</div>
+                    <div th:each="tt, stat : ${tickets}" class="ticket-row">
+                        <div style="flex: 1;">
+                            <strong th:text="${tt.name}">Pass</strong>
+                            <div style="color: #f6d365; font-weight: 800;">&#8377;<span th:text="${#numbers.formatDecimal(tt.price, 0, 'COMMA', 0, 'POINT')}">750</span></div>
+                            <div style="color: #94a3b8; font-size: 0.8rem;" th:text="${tt.inclusions}">Inclusions</div>
+                        </div>
+                        <div class="qty-stepper" th:if="${tt.availableToBook > 0}">
+                            <button type="button"
+                                    th:data-target="'qty_' + ${tt.id}"
+                                    th:data-max="${tt.maxBookablePerOrder}"
+                                    onclick="stepTicketQty(this.dataset.target, -1, Number(this.dataset.max))">&minus;</button>
+                            <input type="number" th:id="'qty_' + ${tt.id}" th:name="'qty_' + ${tt.id}"
+                                   th:value="${initialLines[stat.index].quantity()}"
+                                   min="0"
+                                   th:max="${tt.maxBookablePerOrder}"
+                                   class="co-qty-input"
+                                   th:data-price="${tt.price}"
+                                   readonly>
+                            <button type="button"
+                                    th:data-target="'qty_' + ${tt.id}"
+                                    th:data-max="${tt.maxBookablePerOrder}"
+                                    onclick="stepTicketQty(this.dataset.target, 1, Number(this.dataset.max))">+</button>
+                        </div>
+                        <span th:if="${tt.availableToBook <= 0}" class="badge badge-sold">Sold Out</span>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="section-kicker">2. Attendee &amp; Delivery Details</div>
+                    <div style="display: grid; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label" for="customerName">Customer Full Name *</label>
+                            <input id="customerName" name="customerName" type="text" required minlength="2" maxlength="120"
+                                   class="form-control" placeholder="Enter your full name" th:value="${customerName}">
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                            <div class="form-group">
+                                <label class="form-label" for="mobileNumber">India Mobile Number (10 digits) *</label>
+                                <input id="mobileNumber" name="mobileNumber" type="tel" required pattern="^[6-9]\d{9}$"
+                                       maxlength="10" class="form-control" placeholder="e.g. 9876543210" th:value="${mobileNumber}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="email">Email Address (for Digital Ticket PDF) *</label>
+                                <input id="email" name="email" type="email" required
+                                       class="form-control" placeholder="you@example.com" th:value="${email}">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="gateway">Approved Payment Gateway</label>
+                            <select id="gateway" name="gateway" class="form-control">
+                                <option value="RAZORPAY_TEST">Razorpay Checkout (UPI, Cards, NetBanking, Wallets — Test Mode)</option>
+                                <option value="CASHFREE_TEST">Cashfree Payments (UPI, Cards, NetBanking, Wallets — Test Mode)</option>
+                            </select>
+                        </div>
+
+                        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: #cbd5e1; cursor: pointer;">
+                            <input type="checkbox" name="whatsappOptIn" value="true" checked style="margin-top: 4px;">
+                            <span>Send transactional booking confirmation and event reminders via WhatsApp Business.</span>
+                        </label>
+
+                        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: #e2e8f0; cursor: pointer;">
+                            <input type="checkbox" name="termsAccepted" value="true" required style="margin-top: 4px;">
+                            <span>
+                                I accept the <a th:href="@{/policies/terms}" target="_blank" style="color: #f6d365; text-decoration: underline;">Terms &amp; Conditions</a>,
+                                <a th:href="@{/policies/privacy}" target="_blank" style="color: #f6d365; text-decoration: underline;">Privacy Policy</a>, and the
+                                <a th:href="@{/policies/refund}" target="_blank" style="color: #f6d365; text-decoration: underline;">Event Cancellation &amp; Refund Policy</a>. *
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Transparent Order Summary -->
+            <div class="glass-card" style="position: sticky; top: 96px; border-color: rgba(246, 211, 101, 0.4);">
+                <div class="section-kicker">Order Summary</div>
+                <h3 style="margin: 0 0 18px;">Transparent Price Breakdown</h3>
+
+                <div style="display: grid; gap: 10px; font-size: 0.95rem; margin-bottom: 18px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #cbd5e1;">Ticket Subtotal</span>
+                        <strong id="sumSubtotal">&#8377;<span th:text="${pricing.subtotal}">0</span></strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #cbd5e1;">Platform Fee (<span th:text="${feePercent}">3</span>%)</span>
+                        <strong id="sumFee">&#8377;<span th:text="${pricing.platformFee}">0</span></strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #cbd5e1;">GST on Fee (<span th:text="${gstPercent}">18</span>%)</span>
+                        <strong id="sumTax">&#8377;<span th:text="${pricing.taxAmount}">0</span></strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #cbd5e1;">Discount</span>
+                        <strong style="color: #4ade80;">&#8377;0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 1.2rem;">
+                        <span>Total Payable</span>
+                        <strong id="sumTotal" style="color: #f6d365;">&#8377;<span th:text="${pricing.totalPayable}">0</span></strong>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-shimmer" style="width: 100%;">
+                    Proceed to Secure Payment &rarr;
+                </button>
+
+                <div style="margin-top: 16px; padding: 12px; border-radius: 10px; background: rgba(9,13,31,0.75); border: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem; color: #94a3b8;">
+                    &#128274; <strong>Server-Verified Pricing &amp; Inventory:</strong> Final amount is recalculated on the server and inventory is reserved for 15 minutes during payment. FunWindo never stores card numbers, CVV, or UPI PINs.
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script th:inline="javascript">
+document.addEventListener("DOMContentLoaded", () => {
+  const feeRate = Number([[${feePercent}]]);
+  const gstRate = Number([[${gstPercent}]]);
+  const inputs = document.querySelectorAll(".co-qty-input");
+
+  function refreshSummary() {
+    let sub = 0;
+    inputs.forEach(i => {
+      sub += (parseInt(i.value || "0", 10) * parseFloat(i.dataset.price || "0"));
+    });
+    const fee = Math.round(sub * feeRate) / 100;
+    const tax = Math.round(fee * gstRate) / 100;
+    const total = sub + fee + tax;
+    document.getElementById("sumSubtotal").textContent = "₹" + sub.toFixed(2);
+    document.getElementById("sumFee").textContent = "₹" + fee.toFixed(2);
+    document.getElementById("sumTax").textContent = "₹" + tax.toFixed(2);
+    document.getElementById("sumTotal").textContent = "₹" + total.toFixed(2);
+  }
+  inputs.forEach(i => i.addEventListener("change", refreshSummary));
+  refreshSummary();
+});
+</script>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${metaDescription}, ${canonicalUrl}, '/images/poster-rooftop.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<!-- Hero Banner -->
+<section class="fw-hero">
+    <canvas id="heroParticles"></canvas>
+    <div class="container fw-hero-grid">
+        <div>
+            <div class="hero-badge">&#10024; PUNE NEW YEAR CELEBRATIONS &bull; 31 DECEMBER 2026</div>
+            <h1 class="hero-title">
+                <span class="text-gradient-gold">Celebrate New Year 2027 in Style!</span>
+            </h1>
+            <p class="hero-subtitle">
+                Discover Pune’s DJ nights, rooftop celebrations, resort parties and live music events.
+                Find your perfect celebration and book your passes online.
+            </p>
+            <div class="hero-ctas">
+                <a th:href="@{/new-year-pune}" class="btn btn-primary btn-shimmer">Explore New Year Events</a>
+                <a th:href="@{/checkout}" class="btn btn-gold">Book Your Pass</a>
+            </div>
+            <div style="display: flex; gap: 22px; flex-wrap: wrap; color: #cbd5e1; font-size: 0.88rem;">
+                <span>&#10004; Authorized Pune Organizers</span>
+                <span>&#10004; Instant Digital QR Ticket &amp; PDF</span>
+                <span>&#10004; Verified Secure Payments</span>
+            </div>
+        </div>
+
+        <div class="countdown-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.82rem; font-weight: 800; color: #f6d365; letter-spacing: 1px;">COUNTDOWN TO 2027</span>
+                <span class="badge badge-open">31 Dec 2026</span>
+            </div>
+            <div class="countdown-grid">
+                <div class="countdown-box"><span id="cdDays" class="countdown-num">30</span><span class="countdown-lbl">Days</span></div>
+                <div class="countdown-box"><span id="cdHours" class="countdown-num">00</span><span class="countdown-lbl">Hours</span></div>
+                <div class="countdown-box"><span id="cdMins" class="countdown-num">00</span><span class="countdown-lbl">Mins</span></div>
+                <div class="countdown-box"><span id="cdSecs" class="countdown-num">00</span><span class="countdown-lbl">Secs</span></div>
+            </div>
+            <p style="margin: 0 0 16px; font-size: 0.9rem; color: #cbd5e1;">
+                <em>Luxury Is Finding You.</em> Reserve verified passes across Hinjawadi, Wakad, Baner, Viman Nagar &amp; Central Pune.
+            </p>
+            <a th:href="@{/new-year-pune}" class="btn btn-outline" style="width: 100%;">Browse All Celebrations &rarr;</a>
+        </div>
+    </div>
+</section>
+
+<!-- Four Event Categories -->
+<section class="section">
+    <div class="container">
+        <div class="section-header reveal">
+            <div>
+                <div class="section-kicker">Curated New Year Categories</div>
+                <h2 class="section-title">Choose Your Celebration Vibe</h2>
+            </div>
+            <a th:href="@{/new-year-pune}" class="btn btn-outline btn-sm">View All Categories</a>
+        </div>
+
+        <div class="category-grid">
+            <a th:each="sub : ${subcategories}"
+               th:href="@{/new-year-pune(eventType=${sub.slug})}"
+               class="category-card reveal">
+                <div class="cat-icon">
+                    <span th:if="${sub.slug == 'dj-nightclub'}">&#127911;</span>
+                    <span th:if="${sub.slug == 'rooftop'}">&#127751;</span>
+                    <span th:if="${sub.slug == 'resort-farmhouse'}">&#127958;</span>
+                    <span th:if="${sub.slug == 'live-music'}">&#127928;</span>
+                    <span th:if="${sub.slug != 'dj-nightclub' and sub.slug != 'rooftop' and sub.slug != 'resort-farmhouse' and sub.slug != 'live-music'}">&#10024;</span>
+                </div>
+                <h3 style="margin: 4px 0 0; font-size: 1.12rem;" th:text="${sub.name}">Category Name</h3>
+                <p style="margin: 0; font-size: 0.88rem; color: #94a3b8;" th:text="${sub.description}">Description</p>
+                <span style="margin-top: auto; color: #f6d365; font-size: 0.85rem; font-weight: 700;">Explore Passes &rarr;</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Events (6-10 cards from DB) -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header reveal">
+            <div>
+                <div class="section-kicker">31 December 2026 • Pune</div>
+                <h2 class="section-title">Featured New Year Celebrations</h2>
+            </div>
+            <a th:href="@{/new-year-pune}" class="btn btn-primary btn-sm">See All Pune Events</a>
+        </div>
+
+        <div class="event-grid">
+            <article th:each="ev : ${featuredEvents}" class="event-card reveal">
+                <div class="event-poster-wrap">
+                    <img th:src="${ev.posterUrl}" th:alt="${ev.title}" loading="lazy">
+                    <div class="poster-badges">
+                        <span class="badge badge-cat" th:text="${ev.subcategory != null ? ev.subcategory.name : ev.category.name}">Rooftop</span>
+                        <span th:if="${ev.status.name() == 'BOOKING_OPEN'}" class="badge badge-open">Booking Open</span>
+                        <span th:if="${ev.status.name() == 'SOLD_OUT'}" class="badge badge-sold">Sold Out</span>
+                        <span th:if="${ev.status.name() == 'COMING_SOON'}" class="badge badge-soon">Coming Soon</span>
+                        <span th:if="${ev.status.name() == 'BOOKING_CLOSED'}" class="badge badge-closed">Booking Closed</span>
+                    </div>
+                </div>
+
+                <div class="event-body">
+                    <h3 class="event-title" th:text="${ev.title}">Event Title</h3>
+                    <div class="event-meta">
+                        <span>&#128205; <strong th:text="${ev.venueName}">Venue</strong> &bull; <span th:text="${ev.location.locality}">Baner</span></span>
+                        <span>&#128197; <span th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">31 Dec 2026</span> &bull;
+                              <span th:text="${ev.startTime}">20:00</span> - <span th:text="${ev.endTime}">01:30</span></span>
+                    </div>
+                    <p class="event-desc" th:text="${ev.shortDescription}">Short description</p>
+
+                    <div class="event-footer">
+                        <div class="price-tag">
+                            <span class="price-label">Starting From</span>
+                            <span class="price-val">&#8377;<span th:text="${#numbers.formatDecimal(ev.startingPrice, 0, 'COMMA', 0, 'POINT')}">750</span></span>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <button type="button" class="btn btn-outline btn-sm"
+                                    th:data-title="${ev.title}"
+                                    th:data-url="${brandProps.baseUrl + '/events/' + ev.slug}"
+                                    th:data-id="${ev.id}"
+                                    onclick="fwShareEvent(this.dataset.title, this.dataset.url, Number(this.dataset.id))">
+                                Share
+                            </button>
+                            <a th:href="@{'/events/' + ${ev.slug}}" class="btn btn-primary btn-sm">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Why Book with FunWindo -->
+<section class="section">
+    <div class="container">
+        <div class="section-header reveal">
+            <div>
+                <div class="section-kicker">The FunWindo Advantage</div>
+                <h2 class="section-title">Why Book with FunWindo</h2>
+            </div>
+        </div>
+        <div class="trust-grid">
+            <div class="glass-card reveal">
+                <div style="font-size: 1.5rem; margin-bottom: 10px;">&#9889;</div>
+                <h4 style="margin: 0 0 6px;">Easy Online Booking</h4>
+                <p style="margin: 0; color: #94a3b8; font-size: 0.88rem;">Mobile-first checkout designed to complete pass booking in 1–2 minutes.</p>
+            </div>
+            <div class="glass-card reveal">
+                <div style="font-size: 1.5rem; margin-bottom: 10px;">&#128274;</div>
+                <h4 style="margin: 0 0 6px;">Secure Payment</h4>
+                <p style="margin: 0; color: #94a3b8; font-size: 0.88rem;">Server-verified payment processing with zero card or UPI PIN storage.</p>
+            </div>
+            <div class="glass-card reveal">
+                <div style="font-size: 1.5rem; margin-bottom: 10px;">&#128203;</div>
+                <h4 style="margin: 0 0 6px;">Clear Event Information</h4>
+                <p style="margin: 0; color: #94a3b8; font-size: 0.88rem;">Verified venues, full addresses, entry rules, inclusions &amp; transparent pricing.</p>
+            </div>
+            <div class="glass-card reveal">
+                <div style="font-size: 1.5rem; margin-bottom: 10px;">&#127915;</div>
+                <h4 style="margin: 0 0 6px;">Digital QR Tickets</h4>
+                <p style="margin: 0; color: #94a3b8; font-size: 0.88rem;">Unique cryptographically signed QR code per pass plus downloadable PDF.</p>
+            </div>
+            <div class="glass-card reveal">
+                <div style="font-size: 1.5rem; margin-bottom: 10px;">&#128172;</div>
+                <h4 style="margin: 0 0 6px;">Customer Support</h4>
+                <p style="margin: 0; color: #94a3b8; font-size: 0.88rem;">Dedicated WhatsApp &amp; email assistance before and during event night.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust, Roadmap & FAQs -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="details-layout">
+            <div class="reveal">
+                <div class="section-kicker">Trust &amp; Support</div>
+                <h2 class="section-title" style="margin-bottom: 18px;">Frequently Asked Questions</h2>
+                <div class="faq-item open">
+                    <button type="button" class="faq-q">How do I receive my digital pass after payment? <span>+</span></button>
+                    <div class="faq-a">Immediately after server-side payment verification, your booking confirmation page displays your unique QR ticket(s) and PDF download button, and confirmation is sent via Email and WhatsApp.</div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-q">Are all listed New Year events authorized? <span>+</span></button>
+                    <div class="faq-a">Yes. FunWindo partners directly with event organizers and publishes event details, prices, and ticket inventory only after written organizer authorization.</div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-q">What happens if someone tries to scan the same QR twice? <span>+</span></button>
+                    <div class="faq-a">Each ticket token is single-use. The first successful scan at the gate marks the ticket as Checked-In; any subsequent scan is immediately flagged as Already Used.</div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-q">What other categories are coming to FunWindo? <span>+</span></button>
+                    <div class="faq-a">Following our Pune New Year 2027 launch, FunWindo is built to expand seamlessly into Stays, Adventure activities, and Curated Experiences across India.</div>
+                </div>
+            </div>
+
+            <div class="glass-card reveal">
+                <div class="section-kicker">Multi-Category Roadmap</div>
+                <h3 style="margin: 0 0 12px;">Built for Pune NYE &amp; Beyond</h3>
+                <p style="color: #94a3b8; font-size: 0.92rem; margin-bottom: 18px;">
+                    FunWindo launches with Pune New Year 2027 events and is architected for future categories:
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div th:each="cat : ${categories}"
+                         style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 10px; background: rgba(9,13,31,0.7); border: 1px solid rgba(255,255,255,0.08);">
+                        <div>
+                            <strong th:text="${cat.name}">Events</strong>
+                            <div style="font-size: 0.78rem; color: #94a3b8;" th:text="${cat.description}">Desc</div>
+                        </div>
+                        <span th:if="${cat.status.name() == 'ACTIVE'}" class="badge badge-open">Live</span>
+                        <span th:if="${cat.status.name() == 'COMING_SOON'}" class="badge badge-soon">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sticky Mobile CTA -->
+<div class="sticky-mobile-cta">
+    <div>
+        <div style="font-size: 0.75rem; color: #f6d365; font-weight: 700;">PUNE NYE 2027</div>
+        <div style="font-size: 0.92rem; font-weight: 800;">31 Dec 2026 Passes</div>
+    </div>
+    <a th:href="@{/new-year-pune}" class="btn btn-primary btn-sm">Explore Events</a>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, 'Your confirmed FunWindo digital tickets and unique QR codes.', null, '/images/poster-rooftop.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section" style="padding-top: 40px;">
+    <div class="container" style="max-width: 980px;">
+        <div th:if="${resent}" class="alert alert-success">
+            Confirmation notifications have been resent via Email and WhatsApp Business.
+        </div>
+
+        <!-- Confirmed Header Banner -->
+        <div class="glass-card reveal visible" style="border-color: rgba(74, 222, 128, 0.55); background: linear-gradient(135deg, rgba(22,163,74,0.16), rgba(17,22,51,0.92)); margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <span class="badge badge-open" style="margin-bottom: 10px;">&#10004; BOOKING CONFIRMED</span>
+                    <h1 style="margin: 0 0 6px; font-size: clamp(1.6rem, 3vw, 2.2rem);" th:text="${booking.listing.title}">Event Name</h1>
+                    <p style="margin: 0; color: #cbd5e1;">
+                        Booking Reference: <strong style="color: #f6d365;" th:text="${booking.bookingReference}">FW-REF</strong> &bull;
+                        Payment Ref: <strong th:text="${payment != null ? payment.gatewayPaymentId : 'VERIFIED'}">pay_123</strong>
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a th:href="@{'/api/tickets/' + ${booking.bookingReference} + '/pdf'}" class="btn btn-gold btn-shimmer">
+                        &#11015; Download Ticket PDF
+                    </a>
+                    <form th:action="@{'/booking-confirmation/' + ${booking.bookingReference} + '/resend'}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-outline">Resend Email / WhatsApp</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event, Customer & Payment Summary -->
+        <div class="details-layout" style="grid-template-columns: 1fr 1fr; margin-bottom: 28px;">
+            <div class="glass-card reveal">
+                <div class="section-kicker">Event &amp; Venue Details</div>
+                <p style="margin: 0 0 8px;"><strong>Date &amp; Time:</strong> <span th:text="${#temporals.format(booking.eventDateSnapshot, 'dd MMMM yyyy')}">31 Dec 2026</span> (<span th:text="${booking.listing.startTime}">20:00</span> - <span th:text="${booking.listing.endTime}">01:30</span>)</p>
+                <p style="margin: 0 0 8px;"><strong>Venue:</strong> <span th:text="${booking.listing.venueName}">Venue</span></p>
+                <p style="margin: 0 0 8px; color: #cbd5e1;"><strong>Full Address:</strong> <span th:text="${booking.listing.fullAddress}">Address</span></p>
+                <p th:if="${booking.listing.entryGateInstructions != null}" style="margin: 0 0 8px; color: #94a3b8; font-size: 0.9rem;">
+                    <strong>Entry Instructions:</strong> <span th:text="${booking.listing.entryGateInstructions}">Entry</span>
+                </p>
+                <p style="margin: 0; color: #94a3b8; font-size: 0.88rem;">
+                    <strong>Organizer Support:</strong> <span th:text="${booking.organizer.brandName}">Org</span> (<span th:text="${booking.organizer.contactPhone}">Phone</span>)
+                </p>
+            </div>
+
+            <div class="glass-card reveal">
+                <div class="section-kicker">Attendee, Payment &amp; Delivery Status</div>
+                <p style="margin: 0 0 8px;"><strong>Customer:</strong> <span th:text="${booking.customer.fullName}">Name</span></p>
+                <p style="margin: 0 0 8px;"><strong>Contact:</strong> <span th:text="${booking.customer.mobileNumber}">Mobile</span> &bull; <span th:text="${booking.customer.email}">Email</span></p>
+                <p style="margin: 0 0 8px;">
+                    <strong>Total Paid:</strong> <strong style="color: #f6d365;">&#8377;<span th:text="${booking.totalAmount}">0</span></strong>
+                    (<span th:text="${payment != null ? payment.paymentMethod : 'VERIFIED'}">UPI</span>)
+                </p>
+                <p style="margin: 0 0 8px; font-size: 0.88rem;">
+                    <strong>Email Receipt:</strong> <span class="badge badge-open" th:text="${booking.emailDeliveryStatus}">SENT</span> &nbsp;
+                    <strong>WhatsApp:</strong> <span class="badge badge-open" th:text="${booking.whatsappDeliveryStatus}">SENT</span>
+                </p>
+                <p style="margin: 8px 0 0; font-size: 0.85rem;">
+                    <a th:href="@{/policies/refund}" style="color: #f6d365; text-decoration: underline;">View Refund &amp; Cancellation Policy</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Unique QR Code Tickets -->
+        <div class="section-kicker">Your Admission Passes (<span th:text="${tickets.size()}">1</span>)</div>
+        <h2 style="margin: 0 0 18px;">Digital QR Tickets</h2>
+
+        <div style="display: grid; gap: 18px;">
+            <div th:each="ticket : ${tickets}" class="qr-ticket-card reveal">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+                        <span style="background: #090d1f; color: #f6d365; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;"
+                              th:text="${ticket.ticketCode}">TKT-001</span>
+                        <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800;"
+                              th:text="${ticket.status}">ISSUED</span>
+                    </div>
+                    <h3 style="margin: 0 0 6px; font-size: 1.3rem;" th:text="${ticket.ticketTypeName}">Couple Pass</h3>
+                    <p style="margin: 0 0 6px; color: #475569; font-size: 0.9rem;">
+                        Attendee: <strong th:text="${booking.customer.fullName}">Name</strong> &bull;
+                        Event: <strong th:text="${booking.listing.title}">Event</strong>
+                    </p>
+                    <p style="margin: 0; color: #64748b; font-size: 0.78rem;">
+                        Cryptographically signed single-entry token. No personal data is encoded inside this QR code.
+                    </p>
+                </div>
+
+                <div class="qr-box" style="text-align: center;">
+                    <img th:src="@{'/api/tickets/' + ${ticket.ticketCode} + '/qr.svg'}"
+                         th:alt="'QR Code for ' + ${ticket.ticketCode}"
+                         style="width: 150px; height: 150px; margin: 0 auto;">
+                    <div style="font-size: 0.7rem; color: #475569; font-weight: 700; margin-top: 4px;" th:text="${ticket.ticketCode}">TKT</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

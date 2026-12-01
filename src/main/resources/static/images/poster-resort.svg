@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B132B"/>
+      <stop offset="55%" stop-color="#1C2541"/>
+      <stop offset="100%" stop-color="#2E1A47"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="50%" cy="62%" r="55%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.35"/>
+      <stop offset="65%" stop-color="#F6D365" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B132B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg3)"/>
+  <rect width="800" height="500" fill="url(#pool)"/>
+  <ellipse cx="400" cy="360" rx="280" ry="44" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="2"/>
+  <ellipse cx="400" cy="360" rx="210" ry="28" fill="none" stroke="#F6D365" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="400" cy="145" r="56" fill="#F6D365" fill-opacity="0.18" stroke="#F6D365" stroke-width="2"/>
+  <text x="400" y="152" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="3" fill="#F6D365">2027</text>
+  <text x="400" y="245" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="40" fill="#FFFFFF">RESORT &amp; POOLSIDE</text>
+  <text x="400" y="282" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="16" letter-spacing="4" fill="#F6D365">PUNE NEW YEAR CELEBRATION</text>
+  <text x="400" y="450" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="2" fill="#94A3B8">FUNWINDO.COM • LUXURY IS FINDING YOU.</text>
+</svg>

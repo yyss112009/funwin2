@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090A1A"/>
+      <stop offset="55%" stop-color="#26133E"/>
+      <stop offset="100%" stop-color="#121836"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg5)"/>
+  <rect x="40" y="40" width="720" height="420" rx="18" fill="none" stroke="#D4A23A" stroke-width="2" stroke-opacity="0.55"/>
+  <rect x="52" y="52" width="696" height="396" rx="12" fill="none" stroke="#F6D365" stroke-width="1" stroke-opacity="0.3"/>
+  <text x="400" y="175" text-anchor="middle" font-family="Georgia, serif" font-size="18" letter-spacing="6" fill="#F6D365">ROYAL MASQUERADE BALL</text>
+  <text x="400" y="232" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="44" fill="#FFFFFF">VELVET CROWN 2027</text>
+  <text x="400" y="275" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" letter-spacing="4" fill="#F97316">31 DEC 2026 • CENTRAL PUNE</text>
+  <text x="400" y="420" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="2" fill="#D4A23A">FUNWINDO.COM • LUXURY IS FINDING YOU.</text>
+</svg>

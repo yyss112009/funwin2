@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, 'Coming Soon on FunWindo.com', null, '/images/poster-resort.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section">
+    <div class="container" style="max-width: 760px;">
+        <div class="glass-card reveal visible" style="text-align: center; padding: 48px 28px; border-color: rgba(246, 211, 101, 0.35);">
+            <span class="badge badge-soon" style="margin-bottom: 14px;">COMING SOON</span>
+            <h1 style="margin: 0 0 12px;" th:text="${category != null ? category.name + ' — Launching in Upcoming Phase' : 'Category Coming Soon'}">Coming Soon</h1>
+            <p style="color: #cbd5e1; margin: 0 0 24px;" th:text="${category != null ? category.description : 'We are onboarding verified partners for this category.'}">Description</p>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 26px;">
+                Our current live release focuses on <strong>Pune New Year Celebrations — 31 December 2026</strong>.
+            </p>
+            <a th:href="@{/new-year-pune}" class="btn btn-primary btn-shimmer">Explore Live Pune New Year Events</a>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

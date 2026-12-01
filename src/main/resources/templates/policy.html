@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, 'FunWindo Legal & Policy Document', null, '/images/poster-rooftop.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section">
+    <div class="container" style="max-width: 860px;">
+        <div class="glass-card">
+            <div class="section-kicker">FunWindo Policy &amp; Compliance</div>
+            <h1 style="margin: 0 0 18px;" th:text="${policy.title}">Policy</h1>
+            <div style="color: #cbd5e1; line-height: 1.75;" th:utext="${policy.contentHtml}">Content</div>
+            <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.82rem; color: #94a3b8;">
+                Editable via FunWindo Admin Panel &bull; Last updated: <span th:text="${policy.updatedAt}">2026</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

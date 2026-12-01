@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${metaDescription}, null, '/images/poster-rooftop.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section">
+    <div class="container" style="max-width: 920px;">
+        <div class="section-kicker">FUNWINDO.COM &bull; LUXURY IS FINDING YOU.</div>
+        <h1 style="margin: 0 0 16px;">About FunWindo &amp; Customer Support</h1>
+        <div class="details-layout" style="grid-template-columns: 1fr 1fr;">
+            <div class="glass-card">
+                <h3>Our Mission</h3>
+                <p style="color: #cbd5e1;">
+                    FunWindo.com helps customers discover authorized Pune New Year celebrations, view verified venue and ticket details, pay securely online, and receive cryptographically signed digital QR passes.
+                </p>
+                <p style="color: #94a3b8; font-size: 0.9rem;">
+                    We partner directly with authorized event organizers and publish events only after written organizer confirmation.
+                </p>
+            </div>
+            <div class="glass-card">
+                <h3>Customer Support &amp; Partnerships</h3>
+                <p style="color: #cbd5e1;"><strong>Support Email:</strong> <span th:text="${brandProps.supportEmail}">support@funwindo.com</span></p>
+                <p style="color: #cbd5e1;"><strong>Instagram:</strong> <span th:text="${brandProps.instagramHandle}">@funwindo_official</span></p>
+                <a th:href="'https://wa.me/' + ${brandProps.supportWhatsappNumber} + '?text=Hello%20FunWindo%20Support'"
+                   target="_blank" rel="noopener"
+                   class="btn btn-whatsapp btn-sm" style="margin-top: 8px;">Chat on WhatsApp Support</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

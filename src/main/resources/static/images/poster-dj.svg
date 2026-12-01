@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070B1E"/>
+      <stop offset="50%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <radialGradient id="neon" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#F97316" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#070B1E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg2)"/>
+  <rect width="800" height="500" fill="url(#neon)"/>
+  <g stroke="#38BDF8" stroke-opacity="0.32" stroke-width="2">
+    <polygon points="400,60 720,410 80,410" fill="none"/>
+    <polygon points="400,115 650,385 150,385" fill="none" stroke="#F97316" stroke-opacity="0.45"/>
+  </g>
+  <g fill="#F6D365" fill-opacity="0.35">
+    <rect x="260" y="320" width="12" height="70" rx="4"/>
+    <rect x="285" y="290" width="12" height="100" rx="4"/>
+    <rect x="310" y="260" width="12" height="130" rx="4"/>
+    <rect x="335" y="300" width="12" height="90" rx="4"/>
+    <rect x="455" y="300" width="12" height="90" rx="4"/>
+    <rect x="480" y="255" width="12" height="135" rx="4"/>
+    <rect x="505" y="285" width="12" height="105" rx="4"/>
+    <rect x="530" y="315" width="12" height="75" rx="4"/>
+  </g>
+  <text x="400" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="16" letter-spacing="5" fill="#F97316">31 DEC 2026 • DJ &amp; NIGHTCLUB</text>
+  <text x="400" y="238" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="48" fill="#FFFFFF">PULSE NEON 2027</text>
+  <text x="400" y="450" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="2" fill="#94A3B8">FUNWINDO.COM • LUXURY IS FINDING YOU.</text>
+</svg>

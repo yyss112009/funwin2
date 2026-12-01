@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Gateway Reconciliation &amp; Role-Restricted Refunds</div>
+        <h1 style="margin: 0 0 18px;">Payments, Refunds &amp; Webhook Logs</h1>
+        <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage != null}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="glass-card" style="margin-bottom: 24px;">
+            <h3 style="margin: 0 0 12px; color: #f6d365;">Gateway Transactions</h3>
+            <table class="data-table">
+                <thead><tr><th>Booking Ref</th><th>Gateway / Method</th><th>Order &amp; Payment ID</th><th>Amount</th><th>Status</th><th>Refund Action</th></tr></thead>
+                <tbody>
+                    <tr th:each="p : ${payments}">
+                        <td><strong th:text="${p.booking.bookingReference}">FW</strong></td>
+                        <td><span th:text="${p.gateway}">GW</span><br><small th:text="${p.paymentMethod}"></small></td>
+                        <td><code th:text="${p.gatewayOrderId}">ord</code><br><small th:text="${p.gatewayPaymentId}"></small></td>
+                        <td>&#8377;<span th:text="${p.amount}">0</span></td>
+                        <td><span class="badge badge-cat" th:text="${p.status}">CAPTURED</span></td>
+                        <td>
+                            <form th:if="${p.status.name() == 'CAPTURED' and p.booking.status.name() == 'CONFIRMED'}"
+                                  th:action="@{/admin/payments/refund}" method="post" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <input type="hidden" name="bookingId" th:value="${p.booking.id}">
+                                <input name="reason" required class="form-control" style="padding: 6px; width: 150px;" placeholder="Refund reason">
+                                <button type="submit" class="btn btn-outline btn-sm" style="border-color: #f87171; color: #fecaca;">Issue Refund</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="details-layout" style="grid-template-columns: 1fr 1fr;">
+            <div class="glass-card">
+                <h3 style="margin: 0 0 12px;">Refund Records</h3>
+                <table class="data-table">
+                    <thead><tr><th>Refund ID</th><th>Booking</th><th>Amount</th><th>By</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr th:each="r : ${refunds}">
+                            <td><code th:text="${r.gatewayRefundId}">rfnd</code></td>
+                            <td th:text="${r.booking.bookingReference}">FW</td>
+                            <td>&#8377;<span th:text="${r.amount}">0</span></td>
+                            <td th:text="${r.processedBy}">finance</td>
+                            <td><span class="badge badge-open" th:text="${r.status}">PROCESSED</span></td>
+                        </tr>
+                        <tr th:if="${refunds.isEmpty()}"><td colspan="5" style="color: #94a3b8;">No refunds processed.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin: 0 0 12px;">Idempotent Webhook Log</h3>
+                <table class="data-table">
+                    <thead><tr><th>Idempotency Key</th><th>Event Type</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr th:each="w : ${webhookLogs}">
+                            <td><code th:text="${w.idempotencyKey}">key</code></td>
+                            <td th:text="${w.eventType}">payment.captured</td>
+                            <td><span class="badge badge-cat" th:text="${w.status}">PROCESSED</span></td>
+                        </tr>
+                        <tr th:if="${webhookLogs.isEmpty()}"><td colspan="3" style="color: #94a3b8;">No webhooks logged yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Configurable Legal &amp; Compliance Pages</div>
+        <h1 style="margin: 0 0 18px;">Policy Management</h1>
+        <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div style="display: grid; gap: 20px;">
+            <form th:each="p : ${policies}" th:action="@{/admin/policies/save}" method="post" class="glass-card" style="display: grid; gap: 12px;">
+                <input type="hidden" name="id" th:value="${p.id}">
+                <div style="display: flex; justify-content: space-between;">
+                    <strong style="color: #f6d365;" th:text="'/policies/' + ${p.slug}">/policies/terms</strong>
+                    <small style="color: #94a3b8;">Last updated by <span th:text="${p.updatedBy}">system</span></small>
+                </div>
+                <input name="title" th:value="${p.title}" required class="form-control">
+                <textarea name="contentHtml" rows="5" required class="form-control" th:text="${p.contentHtml}"></textarea>
+                <div><button type="submit" class="btn btn-primary btn-sm">Update Policy</button></div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

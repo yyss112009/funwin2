@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${metaDescription}, ${canonicalUrl}, '/images/poster-dj.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section" style="padding-top: 44px;">
+    <div class="container">
+        <div class="reveal" style="margin-bottom: 28px;">
+            <div class="section-kicker">FUNWINDO.COM &bull; PUNE NEW YEAR 2027</div>
+            <h1 class="hero-title" style="font-size: clamp(1.9rem, 3.6vw, 2.8rem); margin-bottom: 8px;">
+                Find Your New Year Party in Pune!
+            </h1>
+            <p style="color: #cbd5e1; margin: 0; font-size: 1.05rem;">
+                Explore celebrations happening on <strong>31 December 2026</strong>.
+            </p>
+        </div>
+
+        <!-- Filters & Sorting -->
+        <form th:action="@{/new-year-pune}" method="get" class="filter-panel reveal">
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label class="form-label" for="location">Location</label>
+                    <select id="location" name="location" class="form-control">
+                        <option value="">All Pune Localities</option>
+                        <option th:each="loc : ${locations}"
+                                th:value="${loc.slug}"
+                                th:text="${loc.locality}"
+                                th:selected="${selectedLocation == loc.slug}">Baner</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="eventType">Event Type</label>
+                    <select id="eventType" name="eventType" class="form-control">
+                        <option value="">All Event Types</option>
+                        <option th:each="sub : ${subcategories}"
+                                th:value="${sub.slug}"
+                                th:text="${sub.name}"
+                                th:selected="${selectedEventType == sub.slug}">Rooftop</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="ticketType">Ticket Type</label>
+                    <select id="ticketType" name="ticketType" class="form-control">
+                        <option value="">Any Pass Type</option>
+                        <option value="Single" th:selected="${selectedTicketType == 'Single'}">Single</option>
+                        <option value="Couple" th:selected="${selectedTicketType == 'Couple'}">Couple</option>
+                        <option value="Group" th:selected="${selectedTicketType == 'Group'}">Group</option>
+                        <option value="VIP" th:selected="${selectedTicketType == 'VIP'}">VIP</option>
+                        <option value="Table Package" th:selected="${selectedTicketType == 'Table Package'}">Table Package</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="minPrice">Min Price (&#8377;)</label>
+                    <input id="minPrice" name="minPrice" type="number" min="0" step="100" class="form-control"
+                           placeholder="e.g. 500" th:value="${minPrice}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="maxPrice">Max Price (&#8377;)</label>
+                    <input id="maxPrice" name="maxPrice" type="number" min="0" step="100" class="form-control"
+                           placeholder="e.g. 5000" th:value="${maxPrice}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="sort">Sort By</label>
+                    <select id="sort" name="sort" class="form-control">
+                        <option value="recommended" th:selected="${selectedSort == 'recommended'}">Recommended</option>
+                        <option value="price_asc" th:selected="${selectedSort == 'price_asc'}">Price: Low to High</option>
+                        <option value="newest" th:selected="${selectedSort == 'newest'}">Newest</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; flex-wrap: wrap; gap: 12px;">
+                <span style="color: #94a3b8; font-size: 0.88rem;">
+                    Showing <strong style="color: #f6d365;" th:text="${events.size()}">0</strong> authorized listing(s)
+                </span>
+                <div style="display: flex; gap: 10px;">
+                    <a th:href="@{/new-year-pune}" class="btn btn-outline btn-sm">Reset Filters</a>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                </div>
+            </div>
+        </form>
+
+        <div th:if="${events.isEmpty()}" class="glass-card" style="text-align: center; padding: 48px 20px;">
+            <h3>No events match the selected filters.</h3>
+            <p style="color: #94a3b8;">Try clearing your location or price range to view all Pune New Year 2027 celebrations.</p>
+            <a th:href="@{/new-year-pune}" class="btn btn-primary btn-sm">Show All Events</a>
+        </div>
+
+        <div class="event-grid" th:if="${!events.isEmpty()}">
+            <article th:each="ev : ${events}" class="event-card reveal">
+                <div class="event-poster-wrap">
+                    <img th:src="${ev.posterUrl}" th:alt="${ev.title}" loading="lazy">
+                    <div class="poster-badges">
+                        <span class="badge badge-cat" th:text="${ev.subcategory != null ? ev.subcategory.name : ev.category.name}">Category</span>
+                        <span th:if="${ev.status.name() == 'BOOKING_OPEN'}" class="badge badge-open">Booking Open</span>
+                        <span th:if="${ev.status.name() == 'SOLD_OUT'}" class="badge badge-sold">Sold Out</span>
+                        <span th:if="${ev.status.name() == 'COMING_SOON'}" class="badge badge-soon">Coming Soon</span>
+                        <span th:if="${ev.status.name() == 'BOOKING_CLOSED'}" class="badge badge-closed">Booking Closed</span>
+                    </div>
+                </div>
+
+                <div class="event-body">
+                    <h3 class="event-title" th:text="${ev.title}">Event Name</h3>
+                    <div class="event-meta">
+                        <span>&#128205; <strong th:text="${ev.venueName}">Venue</strong>, <span th:text="${ev.location.locality}">Locality</span></span>
+                        <span>&#128197; <span th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">31 Dec 2026</span> &bull;
+                              <span th:text="${ev.startTime}">20:00</span> - <span th:text="${ev.endTime}">01:30</span></span>
+                    </div>
+                    <p class="event-desc" th:text="${ev.shortDescription}">Highlight</p>
+
+                    <div class="event-footer">
+                        <div class="price-tag">
+                            <span class="price-label">Starting From</span>
+                            <span class="price-val">&#8377;<span th:text="${#numbers.formatDecimal(ev.startingPrice, 0, 'COMMA', 0, 'POINT')}">750</span></span>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a th:href="'https://wa.me/?text=' + ${#uris.escapeQueryParam('Check out ' + ev.title + ' on FunWindo: ' + brandProps.baseUrl + '/events/' + ev.slug)}"
+                               target="_blank" rel="noopener"
+                               onclick="fwTrack('whatsapp_click', null, null, 'listing_share', null)"
+                               class="btn btn-whatsapp btn-sm">WhatsApp</a>
+                            <a th:href="@{'/events/' + ${ev.slug}}" class="btn btn-primary btn-sm">
+                                <span th:text="${ev.status.name() == 'BOOKING_OPEN' ? 'Book Now' : 'View Details'}">Book Now</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

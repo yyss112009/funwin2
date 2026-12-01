@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, 'FunWindo Booking Status', null, '/images/poster-rooftop.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section">
+    <div class="container" style="max-width: 680px;">
+        <div class="glass-card" style="text-align: center; padding: 42px 26px;">
+            <span class="badge badge-sold" style="margin-bottom: 14px;" th:text="${booking.status}">PAYMENT_FAILED</span>
+            <h1 style="margin: 0 0 12px;">Payment Not Completed</h1>
+            <p style="color: #cbd5e1; margin: 0 0 22px;">
+                Booking reference <strong th:text="${booking.bookingReference}">FW-REF</strong> is currently
+                <strong th:text="${booking.status}">PAYMENT_FAILED</strong>. No tickets have been issued and any reserved inventory has been released per policy.
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                <a th:href="@{/checkout(eventSlug=${booking.listing.slug})}" class="btn btn-primary">Retry Booking</a>
+                <a th:href="@{/new-year-pune}" class="btn btn-outline">Browse Pune Events</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

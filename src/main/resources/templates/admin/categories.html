@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Configurable Marketplace Taxonomy</div>
+        <h1 style="margin: 0 0 18px;">Categories &amp; Subcategories</h1>
+        <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="details-layout" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+            <form th:action="@{/admin/categories/save}" method="post" class="glass-card" style="display: grid; gap: 12px;">
+                <h3 style="margin: 0; color: #f6d365;">Add / Update Main Category</h3>
+                <input name="name" required class="form-control" placeholder="Category Name (e.g. Stays, Wellness)">
+                <input name="slug" required class="form-control" placeholder="URL Slug (e.g. stays)">
+                <input name="description" required class="form-control" placeholder="Short description">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input name="displayOrder" type="number" value="5" class="form-control">
+                    <select name="status" class="form-control">
+                        <option th:each="st : ${categoryStatuses}" th:value="${st}" th:text="${st}"></option>
+                    </select>
+                </div>
+                <input name="seoTitle" class="form-control" placeholder="SEO Title (optional)">
+                <button type="submit" class="btn btn-primary btn-sm">Save Category</button>
+            </form>
+
+            <form th:action="@{/admin/categories/subcategory/save}" method="post" class="glass-card" style="display: grid; gap: 12px;">
+                <h3 style="margin: 0; color: #f6d365;">Add Subcategory</h3>
+                <select name="categoryId" class="form-control">
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                </select>
+                <input name="name" required class="form-control" placeholder="Subcategory Name">
+                <input name="slug" required class="form-control" placeholder="Slug (e.g. comedy-shows)">
+                <input name="description" class="form-control" placeholder="Description">
+                <input name="displayOrder" type="number" value="5" class="form-control">
+                <button type="submit" class="btn btn-gold btn-sm">Add Subcategory</button>
+            </form>
+        </div>
+
+        <div class="glass-card" style="margin-bottom: 20px;">
+            <h3 style="margin: 0 0 12px;">Main Categories</h3>
+            <table class="data-table">
+                <thead><tr><th>Order</th><th>Name</th><th>Slug</th><th>Status</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr th:each="c : ${categories}">
+                        <td th:text="${c.displayOrder}">1</td>
+                        <td th:text="${c.name}">Events</td>
+                        <td><code th:text="${c.slug}">events</code></td>
+                        <td><span class="badge badge-cat" th:text="${c.status}">ACTIVE</span></td>
+                        <td th:text="${c.description}">Desc</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin: 0 0 12px;">Subcategories</h3>
+            <table class="data-table">
+                <thead><tr><th>Parent Category</th><th>Subcategory</th><th>Slug</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr th:each="s : ${subcategories}">
+                        <td th:text="${s.category.name}">Events</td>
+                        <td th:text="${s.name}">Rooftop</td>
+                        <td><code th:text="${s.slug}">rooftop</code></td>
+                        <td th:text="${s.description}">Desc</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

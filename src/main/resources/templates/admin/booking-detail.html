@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <a th:href="@{/admin/bookings}" style="color: #f6d365;">&larr; Back to Bookings</a>
+        <h1 style="margin: 8px 0 18px;">Booking <span th:text="${booking.bookingReference}">FW-REF</span></h1>
+        <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="details-layout" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+            <div class="glass-card">
+                <h3 style="margin: 0 0 10px; color: #f6d365;">Customer &amp; Order</h3>
+                <p><strong>Event:</strong> <span th:text="${booking.listing.title}">Event</span></p>
+                <p><strong>Customer:</strong> <span th:text="${booking.customer.fullName}">Name</span> (<span th:text="${booking.customer.mobileNumber}">Phone</span>)</p>
+                <p><strong>Email:</strong> <span th:text="${booking.customer.email}">Email</span></p>
+                <p><strong>Status:</strong> <span class="badge badge-cat" th:text="${booking.status}">CONFIRMED</span></p>
+                <p><strong>Total Paid:</strong> &#8377;<span th:text="${booking.totalAmount}">0</span> (Commission: &#8377;<span th:text="${booking.commissionAmount}">0</span>)</p>
+                <p th:if="${booking.utmSource != null}"><strong>Campaign Source:</strong> <span th:text="${booking.utmSource + ' / ' + booking.utmCampaign}">UTM</span></p>
+                <form th:action="@{'/admin/bookings/' + ${booking.id} + '/resend'}" method="post" style="margin-top: 12px;">
+                    <button type="submit" class="btn btn-primary btn-sm">Resend Email &amp; WhatsApp Confirmation</button>
+                </form>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin: 0 0 10px; color: #f6d365;">Payment Reference</h3>
+                <div th:if="${payment != null}">
+                    <p><strong>Gateway:</strong> <span th:text="${payment.gateway}">RAZORPAY_TEST</span></p>
+                    <p><strong>Order ID:</strong> <code th:text="${payment.gatewayOrderId}">order</code></p>
+                    <p><strong>Payment ID:</strong> <code th:text="${payment.gatewayPaymentId}">pay</code></p>
+                    <p><strong>Status:</strong> <span class="badge badge-open" th:text="${payment.status}">CAPTURED</span></p>
+                </div>
+                <p th:if="${payment == null}" style="color: #94a3b8;">No payment record.</p>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin: 0 0 12px;">Issued Tickets (Revoke / Reissue with Audit)</h3>
+            <table class="data-table">
+                <thead><tr><th>Ticket Code</th><th>Type</th><th>Token</th><th>Status</th><th>Revoke &amp; Reissue</th></tr></thead>
+                <tbody>
+                    <tr th:each="t : ${tickets}">
+                        <td><strong th:text="${t.ticketCode}">TKT</strong></td>
+                        <td th:text="${t.ticketTypeName}">Pass</td>
+                        <td><code style="font-size: 0.76rem;" th:text="${t.signedToken}">token</code></td>
+                        <td><span class="badge badge-cat" th:text="${t.status}">ISSUED</span></td>
+                        <td>
+                            <form th:if="${t.status.name() == 'ISSUED'}" th:action="@{'/admin/tickets/' + ${t.id} + '/reissue'}" method="post" style="display: flex; gap: 6px;">
+                                <input type="hidden" name="bookingId" th:value="${booking.id}">
+                                <input name="reason" required class="form-control" style="padding: 6px; font-size: 0.8rem;" placeholder="Reason for reissue">
+                                <button type="submit" class="btn btn-gold btn-sm">Reissue</button>
+                            </form>
+                            <small th:if="${t.voidReason != null}" style="color: #94a3b8;" th:text="${t.voidReason}"></small>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

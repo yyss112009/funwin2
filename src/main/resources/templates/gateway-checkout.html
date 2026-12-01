@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, 'FunWindo Hosted Payment Gateway Checkout', null, '/images/poster-rooftop.svg')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<section class="section" style="padding-top: 44px;">
+    <div class="container" style="max-width: 720px;">
+        <div class="glass-card reveal visible" style="border-color: rgba(246, 211, 101, 0.45); box-shadow: 0 24px 60px rgba(0,0,0,0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+                <div>
+                    <div class="section-kicker" th:text="${payment.gateway} + ' • HOSTED TEST CHECKOUT'">RAZORPAY_TEST</div>
+                    <h1 style="margin: 0; font-size: 1.55rem;">Complete Payment</h1>
+                </div>
+                <span class="badge badge-open">&#128274; Server Order Reserved</span>
+            </div>
+
+            <div style="background: rgba(9,13,31,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span style="color: #94a3b8;">Booking Reference</span>
+                    <strong th:text="${booking.bookingReference}">FW-123456</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span style="color: #94a3b8;">Gateway Order ID</span>
+                    <strong th:text="${payment.gatewayOrderId}">order_fw_123</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span style="color: #94a3b8;">Event</span>
+                    <strong th:text="${booking.listing.title}">Event</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 1.2rem;">
+                    <span>Payable Amount</span>
+                    <strong style="color: #f6d365;">&#8377;<span th:text="${payment.amount}">0.00</span></strong>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label class="form-label" style="display: block; margin-bottom: 10px;">Select Gateway Payment Method</label>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                    <label class="glass-card" style="padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="payMethod" value="UPI" checked> <span>UPI (GPay / PhonePe)</span>
+                    </label>
+                    <label class="glass-card" style="padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="payMethod" value="CARD"> <span>Debit / Credit Card</span>
+                    </label>
+                    <label class="glass-card" style="padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="payMethod" value="NETBANKING"> <span>Net Banking</span>
+                    </label>
+                    <label class="glass-card" style="padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <input type="radio" name="payMethod" value="WALLET"> <span>Wallets</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="alert alert-info" style="font-size: 0.85rem;">
+                <strong>Security Compliance:</strong> Card numbers, CVV, and UPI PINs are never collected or stored on FunWindo.
+                Clicking <em>Verify &amp; Pay</em> simulates the gateway SDK response and performs strict server-side HMAC-SHA256 signature verification before confirming your booking.
+            </div>
+
+            <div id="gwStatus" style="display: none; margin-bottom: 14px;" class="alert alert-info"></div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button type="button" id="paySuccessBtn" class="btn btn-primary btn-shimmer" style="flex: 1;">
+                    Verify &amp; Complete Payment (&#8377;<span th:text="${payment.amount}">0</span>)
+                </button>
+                <button type="button" id="payFailBtn" class="btn btn-outline" style="border-color: #f87171; color: #fecaca;">
+                    Simulate Failure / Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script th:inline="javascript">
+document.addEventListener("DOMContentLoaded", () => {
+  const orderId = [[${payment.gatewayOrderId}]];
+  const csrfToken = [[${_csrf.token}]];
+  const csrfHeader = [[${_csrf.headerName}]];
+  const statusEl = document.getElementById("gwStatus");
+  const payBtn = document.getElementById("paySuccessBtn");
+  const failBtn = document.getElementById("payFailBtn");
+
+  function selectedMethod() {
+    const checked = document.querySelector("input[name='payMethod']:checked");
+    return checked ? checked.value : "UPI";
+  }
+
+  payBtn.addEventListener("click", async () => {
+    payBtn.disabled = true;
+    statusEl.style.display = "block";
+    statusEl.textContent = "Contacting gateway & verifying payment signature on server...";
+    try {
+      const authRes = await fetch("/api/payments/demo-gateway-authorize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", [csrfHeader]: csrfToken },
+        body: JSON.stringify({ gatewayOrderId: orderId, paymentMethod: selectedMethod() })
+      });
+      const authData = await authRes.json();
+      if (!authRes.ok) throw new Error(authData.error || "Gateway authorization error");
+
+      const verifyRes = await fetch("/api/payments/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", [csrfHeader]: csrfToken },
+        body: JSON.stringify(authData)
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok) throw new Error(verifyData.error || "Server verification failed");
+
+      statusEl.className = "alert alert-success";
+      statusEl.textContent = "Payment verified! Issuing digital QR ticket(s)...";
+      window.location.href = verifyData.redirectUrl;
+    } catch (err) {
+      statusEl.className = "alert alert-error";
+      statusEl.textContent = err.message;
+      payBtn.disabled = false;
+    }
+  });
+
+  failBtn.addEventListener("click", async () => {
+    failBtn.disabled = true;
+    const res = await fetch("/api/payments/fail", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", [csrfHeader]: csrfToken },
+      body: JSON.stringify({ gatewayOrderId: orderId, reason: "Customer cancelled at gateway" })
+    });
+    const data = await res.json();
+    window.location.href = "/booking-confirmation/" + data.bookingReference;
+  });
+});
+</script>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

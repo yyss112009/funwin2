@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Authenticated Gate Validation &amp; Duplicate-Scan Protection</div>
+        <h1 style="margin: 0 0 18px;">QR Ticket Scanner &amp; Manual Lookup</h1>
+
+        <!-- Last Scan Result Banner -->
+        <div th:if="${lastScan != null}"
+             th:class="${lastScan.result.name() == 'CHECKED_IN' ? 'alert alert-success' : 'alert alert-error'}"
+             style="padding: 20px; border-width: 2px;">
+            <div style="font-size: 1.25rem; font-weight: 800;" th:text="'SCAN RESULT: ' + ${lastScan.result}">RESULT</div>
+            <div th:text="${lastScan.notes}">Notes</div>
+            <div th:if="${lastScan.ticket != null}" style="margin-top: 6px; font-size: 0.9rem;">
+                Ticket: <strong th:text="${lastScan.ticket.ticketCode}">TKT</strong> &bull;
+                Category: <strong th:text="${lastScan.ticket.ticketTypeName}">Pass</strong> &bull;
+                Customer: <strong th:text="${lastScan.ticket.booking.customer.fullName}">Name</strong>
+            </div>
+        </div>
+
+        <div class="details-layout" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+            <form th:action="@{/admin/checkin/scan}" method="post" class="glass-card" style="display: grid; gap: 12px;">
+                <h3 style="margin: 0; color: #f6d365;">1. Scan / Verify QR Token or Ticket Code</h3>
+                <input name="tokenOrCode" required autofocus class="form-control"
+                       placeholder="Scan QR payload (FW1....) or type Ticket Code (TKT-....)">
+                <input name="deviceReference" value="Main Entry Gate Scanner" class="form-control" placeholder="Gate / Device Name">
+                <button type="submit" class="btn btn-primary btn-shimmer">Validate &amp; Check In</button>
+            </form>
+
+            <form th:action="@{/admin/checkin}" method="get" class="glass-card" style="display: grid; gap: 12px;">
+                <h3 style="margin: 0; color: #f6d365;">2. Manual Lookup Fallback (By Booking Reference)</h3>
+                <input name="bookingRef" th:value="${bookingRefQuery}" class="form-control"
+                       placeholder="Enter Booking Reference (e.g. FW-...)">
+                <button type="submit" class="btn btn-gold">Lookup Booking Tickets</button>
+            </form>
+        </div>
+
+        <!-- Manual Lookup Results -->
+        <div th:if="${lookupBooking != null}" class="glass-card" style="margin-bottom: 24px; border-color: #f6d365;">
+            <h3 style="margin: 0 0 12px;">Manual Lookup: <span th:text="${lookupBooking.bookingReference}">FW</span> (<span th:text="${lookupBooking.customer.fullName}">Name</span>)</h3>
+            <table class="data-table">
+                <thead><tr><th>Ticket Code</th><th>Pass</th><th>Status</th><th>Manual Check-In</th></tr></thead>
+                <tbody>
+                    <tr th:each="t : ${lookupTickets}">
+                        <td><strong th:text="${t.ticketCode}">TKT</strong></td>
+                        <td th:text="${t.ticketTypeName}">Pass</td>
+                        <td><span class="badge badge-cat" th:text="${t.status}">ISSUED</span></td>
+                        <td>
+                            <form th:action="@{/admin/checkin/scan}" method="post">
+                                <input type="hidden" name="tokenOrCode" th:value="${t.signedToken}">
+                                <input type="hidden" name="deviceReference" value="Manual Booking Ref Fallback">
+                                <button type="submit" class="btn btn-primary btn-sm">Check In Now</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin: 0 0 12px;">Recent Gate Scan History</h3>
+            <table class="data-table">
+                <thead><tr><th>Time</th><th>Ticket</th><th>Result</th><th>Gate / Device</th><th>Staff</th><th>Notes</th></tr></thead>
+                <tbody>
+                    <tr th:each="c : ${recentCheckIns}">
+                        <td th:text="${c.checkedInAt}">Time</td>
+                        <td th:text="${c.ticket != null ? c.ticket.ticketCode : 'N/A'}">TKT</td>
+                        <td><span class="badge badge-cat" th:text="${c.result}">CHECKED_IN</span></td>
+                        <td th:text="${c.deviceReference}">Gate</td>
+                        <td th:text="${c.staffUsername}">gatestaff</td>
+                        <td th:text="${c.notes}">Notes</td>
+                    </tr>
+                    <tr th:if="${recentCheckIns.isEmpty()}"><td colspan="6" style="color: #94a3b8;">No gate scans recorded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

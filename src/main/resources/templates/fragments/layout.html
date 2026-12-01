@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title, description, canonical, ogImage)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'FUNWINDO.COM | Luxury Is Finding You.'">FUNWINDO.COM</title>
+    <meta name="description" th:content="${description} ?: 'Discover Pune New Year 2027 events, book passes online and receive verified digital QR tickets.'">
+    <link rel="canonical" th:if="${canonical != null}" th:href="${canonical}">
+    <meta property="og:site_name" content="FUNWINDO.COM — Luxury Is Finding You.">
+    <meta property="og:title" th:content="${title} ?: 'FUNWINDO.COM | Celebrate New Year 2027 in Style!'">
+    <meta property="og:description" th:content="${description} ?: 'Explore authorized New Year celebrations happening on 31 December 2026 in Pune.'">
+    <meta property="og:image" th:content="${ogImage} ?: '/images/poster-rooftop.svg'">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" th:href="@{/css/funwindo.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="fw-header">
+    <div class="container fw-header-inner">
+        <a th:href="@{/}" class="fw-brand" aria-label="FunWindo Home">
+            <img th:src="@{/images/funwindo-logo.svg}" alt="FUNWINDO.COM - Luxury Is Finding You">
+        </a>
+
+        <nav id="mainNav" class="fw-nav">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/new-year-pune}">New Year Events</a>
+            <th:block th:each="cat : ${navCategories}">
+                <a th:if="${cat.slug != 'events'}"
+                   th:href="@{'/' + ${cat.slug}}"
+                   style="opacity: 0.78; font-size: 0.88rem;">
+                    <span th:text="${cat.name}">Stays</span>
+                    <span th:if="${cat.status.name() == 'COMING_SOON'}"
+                          style="font-size: 0.65rem; padding: 2px 6px; border-radius: 999px; background: rgba(246,211,101,0.18); color: #f6d365; margin-left: 4px;">Soon</span>
+                </a>
+            </th:block>
+            <a th:href="@{/about-contact}">About / Contact</a>
+            <a th:href="@{/admin}" style="color: #94a3b8; font-size: 0.85rem;">Admin Portal</a>
+        </nav>
+
+        <div class="fw-nav-actions">
+            <a th:href="@{/new-year-pune}" class="btn btn-primary btn-sm btn-shimmer desktop-only">Book Passes</a>
+            <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle Menu">&#9776;</button>
+        </div>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="fw-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <img th:src="@{/images/funwindo-logo.svg}" alt="FUNWINDO.COM" style="height: 44px; margin-bottom: 14px;">
+                <p style="color: #94a3b8; font-size: 0.92rem; max-width: 340px;">
+                    <strong>FUNWINDO.COM</strong> — <em>Luxury Is Finding You.</em><br>
+                    Authorized Pune New Year 2027 celebrations platform &amp; extensible experiences marketplace.
+                </p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+                    <a th:href="'https://wa.me/' + ${brandProps.supportWhatsappNumber} + '?text=Hello%20FunWindo%20Support%2C%20I%20have%20a%20question%20about%20Pune%20New%20Year%202027%20passes.'"
+                       target="_blank" rel="noopener"
+                       onclick="fwTrack('whatsapp_click', null, null, 'footer_support', null)"
+                       class="btn btn-whatsapp btn-sm">WhatsApp Support</a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                        Instagram <span th:text="${brandProps.instagramHandle}">@funwindo_official</span>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="margin: 0 0 14px; color: #f6d365;">Discover</h4>
+                <ul class="footer-links">
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li><a th:href="@{/new-year-pune}">Pune New Year Events</a></li>
+                    <li><a th:href="@{/destinations/pune}">Destination: Pune</a></li>
+                    <li><a th:href="@{/about-contact}">About &amp; Contact</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 style="margin: 0 0 14px; color: #f6d365;">Legal &amp; Policies</h4>
+                <ul class="footer-links">
+                    <li><a th:href="@{/policies/terms}">Terms &amp; Conditions</a></li>
+                    <li><a th:href="@{/policies/privacy}">Privacy Policy</a></li>
+                    <li><a th:href="@{/policies/refund}">Refund / Cancellation Policy</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 style="margin: 0 0 14px; color: #f6d365;">Operations &amp; Support</h4>
+                <ul class="footer-links">
+                    <li>Email: <a th:href="'mailto:' + ${brandProps.supportEmail}" th:text="${brandProps.supportEmail}">support@funwindo.com</a></li>
+                    <li><a th:href="@{/admin}">Admin Dashboard</a></li>
+                    <li><a th:href="@{/admin/checkin}">Organizer Gate QR Scanner</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: #64748b; font-size: 0.84rem;">
+            <span>&copy; 2026 FUNWINDO.COM — Luxury Is Finding You. All rights reserved.</span>
+            <span>Events published only upon written organizer authorization.</span>
+        </div>
+    </div>
+    <script th:src="@{/js/funwindo.js}"></script>
+</footer>
+
+</body>
+</html>

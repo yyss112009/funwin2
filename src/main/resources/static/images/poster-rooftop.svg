@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D24"/>
+      <stop offset="50%" stop-color="#1B1442"/>
+      <stop offset="100%" stop-color="#2B1055"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#F6D365" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#F97316" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#090D24" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#glow)"/>
+  <g stroke="#F6D365" stroke-opacity="0.22" stroke-width="1.2">
+    <line x1="0" y1="390" x2="800" y2="390"/>
+    <rect x="70" y="240" width="44" height="150" fill="#0F172A" fill-opacity="0.65"/>
+    <rect x="130" y="190" width="60" height="200" fill="#0F172A" fill-opacity="0.72"/>
+    <rect x="210" y="220" width="52" height="170" fill="#0F172A" fill-opacity="0.6"/>
+    <rect x="530" y="200" width="64" height="190" fill="#0F172A" fill-opacity="0.7"/>
+    <rect x="615" y="165" width="70" height="225" fill="#0F172A" fill-opacity="0.78"/>
+    <rect x="705" y="230" width="48" height="160" fill="#0F172A" fill-opacity="0.65"/>
+  </g>
+  <circle cx="400" cy="185" r="88" fill="none" stroke="#F6D365" stroke-width="2" stroke-opacity="0.65"/>
+  <circle cx="400" cy="185" r="115" fill="none" stroke="#F97316" stroke-width="1" stroke-dasharray="6 8" stroke-opacity="0.5"/>
+  <text x="400" y="172" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="5" fill="#F6D365">31 DECEMBER 2026 • PUNE</text>
+  <text x="400" y="218" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="44" fill="#FFFFFF">ROOFTOP GALA</text>
+  <text x="400" y="255" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="18" letter-spacing="4" fill="#F6D365">NEW YEAR 2027 EDITION</text>
+  <text x="400" y="450" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="2" fill="#94A3B8">FUNWINDO.COM • LUXURY IS FINDING YOU.</text>
+</svg>

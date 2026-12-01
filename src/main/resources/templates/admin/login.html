@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead('Admin Login | FunWindo.com')}"></head>
+<body style="display: grid; place-items: center; min-height: 100vh; padding: 20px;">
+
+<div class="glass-card" style="width: 100%; max-width: 480px; border-color: rgba(246, 211, 101, 0.35);">
+    <div style="text-align: center; margin-bottom: 22px;">
+        <img th:src="@{/images/funwindo-logo.svg}" alt="FunWindo" style="height: 44px; margin: 0 auto 10px;">
+        <h1 style="margin: 0; font-size: 1.45rem;">Admin &amp; Gate Staff Portal</h1>
+        <p style="margin: 4px 0 0; color: #94a3b8; font-size: 0.88rem;">Role-based least-privilege access</p>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-error">Invalid username or password.</div>
+    <div th:if="${param.logout}" class="alert alert-success">You have been signed out securely.</div>
+
+    <form th:action="@{/admin/login}" method="post" style="display: grid; gap: 14px;">
+        <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input id="username" name="username" type="text" required class="form-control" placeholder="e.g. superadmin">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input id="password" name="password" type="password" required class="form-control" placeholder="Enter password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-shimmer" style="width: 100%;">Sign In to Admin</button>
+    </form>
+
+    <div style="margin-top: 22px; padding: 14px; border-radius: 12px; background: rgba(9,13,31,0.85); border: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem; color: #cbd5e1;">
+        <strong style="color: #f6d365;">Demo Roles (Change before production):</strong>
+        <ul style="margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px;">
+            <li>Super Admin: <code>superadmin</code> / <code>FunWindo@2027</code></li>
+            <li>Event Manager: <code>eventmgr</code> / <code>Event@2027</code></li>
+            <li>Finance: <code>finance</code> / <code>Finance@2027</code></li>
+            <li>Support: <code>support</code> / <code>Support@2027</code></li>
+            <li>Gate Staff (QR Scanner): <code>gatestaff</code> / <code>Gate@2027</code></li>
+        </ul>
+    </div>
+    <div style="text-align: center; margin-top: 14px;">
+        <a th:href="@{/}" style="color: #f6d365; font-size: 0.85rem;">&larr; Back to Public Website</a>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Reusable Listing &amp; Booking Engine</div>
+        <h1 style="margin: 0 0 18px;">Event &amp; Listing Management</h1>
+        <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <form th:action="@{/admin/events/save}" method="post" class="glass-card" style="margin-bottom: 26px; display: grid; gap: 14px;">
+            <h3 style="margin: 0; color: #f6d365;" th:text="${editEvent != null ? 'Edit Listing: ' + editEvent.title : 'Create New Listing / Event'}">Create Listing</h3>
+            <input type="hidden" name="id" th:if="${editEvent != null}" th:value="${editEvent.id}">
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">Title *</label>
+                    <input name="title" required class="form-control" th:value="${editEvent != null ? editEvent.title : ''}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">URL Slug *</label>
+                    <input name="slug" required class="form-control" th:value="${editEvent != null ? editEvent.slug : ''}" placeholder="my-pune-nye-party">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select name="categoryId" class="form-control">
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                th:selected="${editEvent != null and editEvent.category.id == c.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subcategory</label>
+                    <select name="subcategoryId" class="form-control">
+                        <option value="">-- None --</option>
+                        <option th:each="s : ${subcategories}" th:value="${s.id}" th:text="${s.name}"
+                                th:selected="${editEvent != null and editEvent.subcategory != null and editEvent.subcategory.id == s.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Booking Type *</label>
+                    <select name="bookingType" class="form-control">
+                        <option th:each="bt : ${bookingTypes}" th:value="${bt}" th:text="${bt.label}"
+                                th:selected="${editEvent != null and editEvent.bookingType == bt}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Organizer *</label>
+                    <select name="organizerId" class="form-control">
+                        <option th:each="o : ${organizers}" th:value="${o.id}" th:text="${o.brandName}"
+                                th:selected="${editEvent != null and editEvent.organizer.id == o.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Locality *</label>
+                    <select name="locationId" class="form-control">
+                        <option th:each="l : ${locations}" th:value="${l.id}" th:text="${l.locality}"
+                                th:selected="${editEvent != null and editEvent.location.id == l.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status *</label>
+                    <select name="status" class="form-control">
+                        <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayLabel}"
+                                th:selected="${editEvent != null and editEvent.status == st}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">Venue Name *</label>
+                    <input name="venueName" required class="form-control" th:value="${editEvent != null ? editEvent.venueName : ''}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Address *</label>
+                    <input name="fullAddress" required class="form-control" th:value="${editEvent != null ? editEvent.fullAddress : ''}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Event Date *</label>
+                    <input name="eventDate" type="date" required class="form-control" th:value="${editEvent != null ? editEvent.eventDate : '2026-12-31'}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Start / End Time *</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input name="startTime" type="time" required class="form-control" th:value="${editEvent != null ? editEvent.startTime : '20:00'}">
+                        <input name="endTime" type="time" required class="form-control" th:value="${editEvent != null ? editEvent.endTime : '01:30'}">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">Short Description *</label>
+                    <input name="shortDescription" required class="form-control" th:value="${editEvent != null ? editEvent.shortDescription : ''}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Poster URL</label>
+                    <input name="posterUrl" class="form-control" th:value="${editEvent != null ? editEvent.posterUrl : '/images/poster-rooftop.svg'}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Full Description *</label>
+                <textarea name="fullDescription" rows="2" required class="form-control" th:text="${editEvent != null ? editEvent.fullDescription : ''}"></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">Highlights (pipe | separated)</label>
+                    <input name="highlightsText" class="form-control" th:value="${editEvent != null ? editEvent.highlightsText : ''}" placeholder="DJ Lineup|Midnight Countdown|Gala Buffet">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rules (pipe | separated)</label>
+                    <input name="rulesText" class="form-control" th:value="${editEvent != null ? editEvent.rulesText : ''}" placeholder="21+ ID Mandatory|Smart Festive Attire">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <input name="mapUrl" class="form-control" placeholder="Google Maps Link" th:value="${editEvent != null ? editEvent.mapUrl : ''}">
+                <input name="entryGateInstructions" class="form-control" placeholder="Entry Gate Instructions" th:value="${editEvent != null ? editEvent.entryGateInstructions : ''}">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <input name="seoTitle" class="form-control" placeholder="SEO Title" th:value="${editEvent != null ? editEvent.seoTitle : ''}">
+                <input name="seoDescription" class="form-control" placeholder="SEO Meta Description" th:value="${editEvent != null ? editEvent.seoDescription : ''}">
+            </div>
+
+            <label style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" name="featured" value="true" th:checked="${editEvent == null or editEvent.featured}"> Featured on Homepage
+            </label>
+
+            <div>
+                <button type="submit" class="btn btn-primary btn-sm">Save &amp; Manage Tickets &rarr;</button>
+                <a th:if="${editEvent != null}" th:href="@{/admin/events}" class="btn btn-outline btn-sm">Cancel Edit</a>
+            </div>
+        </form>
+
+        <div class="glass-card">
+            <h3 style="margin: 0 0 12px;">All Configured Listings</h3>
+            <table class="data-table">
+                <thead><tr><th>Event</th><th>Category / Type</th><th>Locality</th><th>Organizer</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    <tr th:each="ev : ${events}">
+                        <td>
+                            <strong th:text="${ev.title}">Title</strong><br>
+                            <small style="color: #94a3b8;" th:text="'/events/' + ${ev.slug}"></small>
+                        </td>
+                        <td><span th:text="${ev.category.name}">Events</span><br><small style="color: #94a3b8;" th:text="${ev.bookingType}"></small></td>
+                        <td th:text="${ev.location.locality}">Baner</td>
+                        <td th:text="${ev.organizer.brandName}">Org</td>
+                        <td>
+                            <form th:action="@{'/admin/events/' + ${ev.id} + '/status'}" method="post" style="display: flex; gap: 6px;">
+                                <select name="status" class="form-control" style="padding: 6px; font-size: 0.8rem;">
+                                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayLabel}" th:selected="${ev.status == st}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-outline btn-sm">Set</button>
+                            </form>
+                        </td>
+                        <td style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <a th:href="@{'/admin/events/edit/' + ${ev.id}}" class="btn btn-outline btn-sm">Edit</a>
+                            <a th:href="@{'/admin/events/' + ${ev.id} + '/tickets'}" class="btn btn-gold btn-sm">Tickets</a>
+                            <a th:href="@{'/events/' + ${ev.slug}}" target="_blank" class="btn btn-primary btn-sm">Preview</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

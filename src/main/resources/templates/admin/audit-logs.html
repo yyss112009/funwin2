@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Non-Functional Security &amp; Governance</div>
+        <h1 style="margin: 0 0 18px;">Admin Audit Logs</h1>
+        <div class="glass-card">
+            <table class="data-table">
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Summary</th></tr></thead>
+                <tbody>
+                    <tr th:each="log : ${logs}">
+                        <td th:text="${log.createdAt}">Time</td>
+                        <td th:text="${log.actorUsername}">admin</td>
+                        <td><code th:text="${log.actionType}">ACTION</code></td>
+                        <td th:text="${log.entityName + ' #' + log.entityId}">Entity</td>
+                        <td th:text="${log.summary}">Summary</td>
+                    </tr>
+                    <tr th:if="${logs.isEmpty()}"><td colspan="5" style="color: #94a3b8;">No audit records yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <a th:href="@{/admin/events}" style="color: #f6d365; font-size: 0.9rem;">&larr; Back to Events</a>
+        <h1 style="margin: 8px 0 18px;">Ticket Inventory &amp; Pricing — <span th:text="${event.title}">Event</span></h1>
+        <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <form th:action="@{'/admin/events/' + ${event.id} + '/tickets/save'}" method="post" class="glass-card" style="margin-bottom: 24px; display: grid; gap: 12px;">
+            <h3 style="margin: 0; color: #f6d365;">Add New Ticket Type</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                <input name="sku" required class="form-control" placeholder="Unique SKU (e.g. FW-NEW-VIP)">
+                <input name="name" required class="form-control" placeholder="Ticket Name (e.g. VIP Pass)">
+                <select name="categoryGroup" class="form-control">
+                    <option value="Single">Single</option>
+                    <option value="Couple">Couple</option>
+                    <option value="Group">Group</option>
+                    <option value="VIP">VIP</option>
+                    <option value="Table Package">Table Package</option>
+                </select>
+                <input name="price" type="number" step="0.01" required class="form-control" placeholder="Price (INR)">
+                <input name="totalInventory" type="number" required class="form-control" placeholder="Total Inventory">
+                <input name="maxPerOrder" type="number" value="10" required class="form-control" placeholder="Max Per Order">
+            </div>
+            <input name="inclusions" class="form-control" placeholder="Inclusions (e.g. Entry + Gala Dinner + VIP Zone)">
+            <div><button type="submit" class="btn btn-primary btn-sm">Add Ticket Type</button></div>
+        </form>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead><tr><th>SKU</th><th>Name &amp; Group</th><th>Price</th><th>Total / Remaining / Reserved</th><th>Inclusions</th><th>Update</th></tr></thead>
+                <tbody>
+                    <tr th:each="tt : ${tickets}">
+                        <td><code th:text="${tt.sku}">SKU</code></td>
+                        <td><strong th:text="${tt.name}">Name</strong><br><small th:text="${tt.categoryGroup}"></small></td>
+                        <td>&#8377;<span th:text="${tt.price}">750</span></td>
+                        <td><span th:text="${tt.totalInventory}">100</span> / <strong style="color: #4ade80;" th:text="${tt.remainingInventory}">100</strong> / <span th:text="${tt.reservedInventory}">0</span></td>
+                        <td th:text="${tt.inclusions}">Inclusions</td>
+                        <td>
+                            <form th:action="@{'/admin/events/' + ${event.id} + '/tickets/save'}" method="post" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <input type="hidden" name="ticketTypeId" th:value="${tt.id}">
+                                <input type="hidden" name="sku" th:value="${tt.sku}">
+                                <input type="hidden" name="name" th:value="${tt.name}">
+                                <input type="hidden" name="categoryGroup" th:value="${tt.categoryGroup}">
+                                <input type="hidden" name="inclusions" th:value="${tt.inclusions}">
+                                <input name="price" type="number" step="0.01" th:value="${tt.price}" class="form-control" style="width: 95px; padding: 6px;">
+                                <input name="totalInventory" type="number" th:value="${tt.totalInventory}" class="form-control" style="width: 85px; padding: 6px;">
+                                <button type="submit" class="btn btn-gold btn-sm">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/layout :: adminHead(${pageTitle})}"></head>
+<body>
+<div class="admin-shell">
+    <div th:replace="~{admin/layout :: sidebar}"></div>
+    <main class="admin-main">
+        <div class="section-kicker">Provider &amp; Authorization Controls</div>
+        <h1 style="margin: 0 0 18px;">Organizers, KYC &amp; Commission Terms</h1>
+        <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <form th:action="@{/admin/organizers/save}" method="post" class="glass-card" style="margin-bottom: 24px; display: grid; gap: 12px;">
+            <h3 style="margin: 0; color: #f6d365;">Add Authorized Organizer</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                <input name="legalName" required class="form-control" placeholder="Legal Business Name">
+                <input name="brandName" required class="form-control" placeholder="Brand Display Name">
+                <input name="authorizedContactName" required class="form-control" placeholder="Authorized Contact Name">
+                <input name="contactEmail" type="email" required class="form-control" placeholder="Contact Email">
+                <input name="contactPhone" required class="form-control" placeholder="Contact Phone">
+                <select name="authorizationStatus" class="form-control">
+                    <option th:each="a : ${authStatuses}" th:value="${a}" th:text="${a}"></option>
+                </select>
+                <input name="writtenAuthorizationRef" required class="form-control" placeholder="Written Auth Ref (e.g. AUTH-NY27-004)">
+                <input name="commissionRatePercent" type="number" step="0.01" value="12.00" required class="form-control" placeholder="Commission %">
+                <input name="kycStatus" value="VERIFIED" required class="form-control" placeholder="KYC Status">
+                <input name="settlementBankMasked" class="form-control" placeholder="Bank (Masked e.g. HDFC ****1234)">
+                <input name="gstNumber" class="form-control" placeholder="GSTIN (if applicable)">
+            </div>
+            <div><button type="submit" class="btn btn-primary btn-sm">Save Organizer</button></div>
+        </form>
+
+        <div class="glass-card">
+            <table class="data-table">
+                <thead><tr><th>Organizer</th><th>Contact</th><th>Written Auth Ref</th><th>Commission</th><th>KYC &amp; Settlement</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr th:each="o : ${organizers}">
+                        <td><strong th:text="${o.brandName}">Brand</strong><br><small style="color: #94a3b8;" th:text="${o.legalName}"></small></td>
+                        <td><span th:text="${o.authorizedContactName}">Name</span><br><small th:text="${o.contactPhone} + ' | ' + ${o.contactEmail}"></small></td>
+                        <td><code th:text="${o.writtenAuthorizationRef}">AUTH</code></td>
+                        <td><strong style="color: #f6d365;" th:text="${o.commissionRatePercent} + '%'">12%</strong></td>
+                        <td><span th:text="${o.kycStatus}">VERIFIED</span><br><small th:text="${o.settlementBankMasked}"></small></td>
+                        <td><span class="badge badge-open" th:text="${o.authorizationStatus}">AUTHORIZED</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>
